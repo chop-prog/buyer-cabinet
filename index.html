@@ -15,7 +15,7 @@ h1,h2,p{margin:0 0 .55rem}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15
 .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .muted{color:var(--sub)}.eyebrow{font-size:.77rem;letter-spacing:.09em;font-weight:760;text-transform:uppercase}
 select,button{font:inherit;border:1px solid #8797aa;border-radius:.5rem;padding:.45rem .65rem;background:white;color:var(--text);max-width:100%}
-button{color:white;background:var(--accent);border-color:var(--accent);font-weight:680;cursor:pointer}
+.download:not([hidden]){display:inline-block;color:white;background:var(--accent);font-weight:680;border-radius:.5rem;padding:.45rem .65rem;text-decoration:none}.download:hover{text-decoration:underline}
 :focus-visible{outline:2px solid #126bc0;outline-offset:3px}
 #progress{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin:1.15rem 0}
 #progress li{border-top:3px solid var(--line);padding:.45rem .25rem;font-size:.85rem;overflow-wrap:anywhere}
@@ -61,8 +61,8 @@ dl{grid-template-columns:1fr;gap:.15rem}dd{margin-bottom:.55rem}.demo{display:gr
   <p id="total"></p>
   <p id="total-note" class="muted"></p>
   <p id="payment" aria-live="polite"></p>
-  <button id="invoice" type="button" hidden>Скачать счёт (PDF)</button>
-  <p id="invoice-note" class="muted" hidden>Учебный документ, не для оплаты.</p>
+  <a class="download" id="invoice" href="./invoice-demo.pdf" download="invoice-demo.pdf" hidden>Скачать счёт (PDF)</a>
+  <p id="invoice-note" class="muted" hidden>Учебный документ, не для оплаты. PDF показывает состояние на момент выставления счёта.</p>
 </section>
 </div>
 <section class="panel table-panel" aria-labelledby="items-title">
@@ -81,23 +81,25 @@ dl{grid-template-columns:1fr;gap:.15rem}dd{margin-bottom:.55rem}.demo{display:gr
 <script>
 'use strict';
 const request = {
-  id: 'DEMO-1042',
-  buyer: 'ООО «Демо-Покупатель»',
-  payer: 'ООО «Демо-Покупатель»',
-  taxId: '0000000000',
-  address: 'г. Москва, ул. Учебная, д. 1 (вымышленный адрес)'
+  "id": "853933",
+  "buyer": "ООО Учебный покупатель",
+  "payer": "ООО Учебный покупатель",
+  "taxId": "0000000000",
+  "kpp": "000000000",
+  "address": "Учебный адрес, дом 0",
+  "email": "buyer@example.com"
 };
 const items = [
-  ['Кресло офисное', 'Кресло Operator M с тканевой спинкой', 3, 'шт.', 6900, '5 рабочих дней'],
-  ['Тумба под стол', 'Тумба мобильная T-42, три ящика', 4, 'шт.', 3200, '3 рабочих дня'],
-  ['Стол письменный', 'Стол Work 1200 × 600 мм с кабельным вводом', 2, 'шт.', 8950, '7 рабочих дней'],
-  ['Светильник на стол', 'Лампа LED L-5, регулируемый наклон', 5, 'шт.', 1380, '3 рабочих дня'],
-  ['Шкаф офисный', 'Шкаф для документов Steel A2 с замком и четырьмя регулируемыми полками', 2, 'шт.', 11400, '10 рабочих дней'],
-  ['Подставка для документов', 'Лоток горизонтальный Stack A4', 10, 'шт.', 740, '2 рабочих дня'],
-  ['Коврик под кресло', 'Коврик защитный Floor 120 × 90 см', 6, 'шт.', 2250, null],
-  ['Корзина для бумаги', 'Контейнер сетчатый Mesh 18 л', 4, 'шт.', 2180, '3 рабочих дня'],
-  ['Стеллаж для архива', 'Стеллаж Archive B с регулируемыми полками', 3, 'шт.', 7022, '10 рабочих дней'],
-  ['Крепление для двух мониторов', null, 2, 'компл.', null, null]
+  ["Труба НПВХ для наружной канализации SN4 Ду110, 3 м", "Труба ПВХ Sinikon DN110×3,2 SN4, 3000 мм", 8, "шт.", 203800, "2-3 рабочих дня после оплаты"],
+  ["Труба НПВХ SN4 Ду110, 2 м", "Труба ПВХ для наружной канализации DN110 SN4, 2000 мм", 32, "шт.", 90500, "2-3 рабочих дня после оплаты"],
+  ["Отвод DN110 45°", "Отвод ПВХ для наружной канализации DN110, 45°", 12, "шт.", 41000, "2-3 рабочих дня после оплаты"],
+  ["Отвод DN110 87°", "Отвод ПВХ для наружной канализации DN110, 87°", 10, "шт.", 45500, "2-3 рабочих дня после оплаты"],
+  ["Тройник DN110 45°", "Тройник ПВХ для наружной канализации DN110, 45°", 6, "шт.", 98000, "2-3 рабочих дня после оплаты"],
+  ["Муфта DN110", "Муфта ПВХ соединительная для наружной канализации DN110", 14, "шт.", 26500, "2-3 рабочих дня после оплаты"],
+  ["Заглушка DN110", "Заглушка ПВХ для наружной канализации DN110", 8, "шт.", 19000, "2-3 рабочих дня после оплаты"],
+  ["Труба DN160, 3 м", "Труба ПВХ для наружной канализации DN160 SN4, 3000 мм", 10, "шт.", 487000, "5-7 рабочих дней после оплаты"],
+  ["Клапан обратный DN110", "Клапан обратный канализационный DN110", 2, "шт.", 862100, "5-7 рабочих дней после оплаты"],
+  ["Тройник DN160/110 45°", null, 4, "шт.", null, null]
 ];
 const stages = [
   {label:'Заявка получена', detail:'Мы получили список из 10 позиций. Проверяем запрос перед подбором.',
@@ -110,13 +112,13 @@ const stages = [
    next:'Сообщим о передаче заказа в доставку.', action:'От вас ничего не требуется.', quote:true, invoice:true, payment:'получена'}
 ];
 const $ = id => document.getElementById(id);
-const rub = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+const rub = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const priced = items.filter(item => item[4] !== null);
 const total = priced.reduce((sum, item) => sum + item[2] * item[4], 0);
 $('request-id').textContent = request.id;
 for (const [label, value] of Object.entries({
   'Покупатель': request.buyer, 'Плательщик': request.payer,
-  'ИНН (учебный)': request.taxId, 'Адрес': request.address
+  'ИНН (учебный)': request.taxId, 'КПП (учебный)': request.kpp, 'Адрес': request.address, 'Почта': request.email
 })) {
   const dt = document.createElement('dt'), dd = document.createElement('dd');
   dt.textContent = label;
@@ -139,7 +141,7 @@ function showStage(index) {
   });
   $('payment').textContent='Оплата: '+stage.payment+'.';
   $('invoice').hidden=$('invoice-note').hidden=!stage.invoice;
-  $('total').textContent=stage.quote?rub.format(total):'Не рассчитана';
+  $('total').textContent=stage.quote?rub.format(total/100):'Не рассчитана';
   $('total-note').textContent=stage.invoice
     ? 'Сумма счёта за 9 позиций. Десятая позиция в этот счёт не вошла.'
     : stage.quote ? 'Предварительно, по 9 из 10 позиций. Итог может измениться после подбора.'
@@ -151,8 +153,8 @@ function showStage(index) {
     row.setAttribute('role','row');
     if(price===null) row.setAttribute('data-missing','');
     const values=[i+1,requested,offered??(stage.invoice?'Не включено в счёт':'Ожидает подбора'), quantity+' '+unit,
-      price===null?'Не рассчитано':rub.format(price),
-      price===null?'Не входит в итог':rub.format(price*quantity),
+      price===null?'Не рассчитано':rub.format(price/100),
+      price===null?'Не входит в итог':rub.format(price*quantity/100),
       shipping??(offered?'Уточняется':stage.invoice?'Не запланирована':'После подбора')];
     values.forEach((value,j)=>{
       const cell=document.createElement(j===1?'th':'td');
@@ -172,53 +174,6 @@ $('stage').value='1';
 $('stage').addEventListener('change',event=>showStage(Number(event.target.value)));
 showStage(1);
 
-// ASCII-текст позволяет получить простой PDF без внешних библиотек и шрифтов.
-function makePdf() {
-  const lines = [
-    'TRAINING INVOICE - NOT PAYABLE',
-    'Invoice: TRAINING-1042 | Request: ' + request.id,
-    'Buyer and payer: Demo Buyer LLC',
-    '',
-    'Source item | Quantity | Unit price, RUB | Line total, RUB',
-    ...items.flatMap((item, index) => item[4] === null ? [] :
-      [String(index + 1).padStart(2, '0') + ' | ' + item[2] + ' | ' + item[4] + ' | ' + item[2] * item[4]]),
-    '', 'Quoted lines: ' + priced.length + ' of ' + items.length,
-    'Amount for approved lines: ' + total + ' RUB',
-    'Unquoted items are excluded. This document is for demonstration only.'
-  ];
-  const escapePdf = s => s.replace(/[\\()]/g, c => '\\' + c);
-  const stream = 'BT /F1 12 Tf 16 TL 48 790 Td\n' +
-    lines.map((line, i) => (i ? 'T* ' : '') + '(' + escapePdf(line) + ') Tj').join('\n') + '\nET\n';
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    '<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream'
-  ];
-  let pdf = '%PDF-1.4\n';
-  const offsets = [];
-  objects.forEach((object, i) => {
-    offsets.push(pdf.length);
-    pdf += (i + 1) + ' 0 obj\n' + object + '\nendobj\n';
-  });
-  const start = pdf.length;
-  pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
-  for (const offset of offsets) pdf += String(offset).padStart(10, '0') + ' 00000 n \n';
-  return pdf + 'trailer\n<< /Size ' + (objects.length + 1) +
-    ' /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF\n';
-}
-$('invoice').addEventListener('click', () => {
-  if (!stages[Number($('stage').value)].invoice) return;
-  const url = URL.createObjectURL(new Blob([makePdf()], { type: 'application/pdf' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'training-invoice-' + request.id + '.pdf';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-});
 </script>
 </body>
 </html>
